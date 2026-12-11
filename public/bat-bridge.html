@@ -1434,6 +1434,7 @@
   // On wide screens, keep the whole game inside the window (or the embed frame): the board shrinks
   // until it and everything under it fit the height. Small changes are ignored so the board doesn't jitter.
   var screenEl = document.querySelector(".screen");
+  var panelEl = document.getElementById("panel");
   function fitToWindow() {
     var H = window.innerHeight, Wd = document.documentElement.clientWidth;
     // Roughly how wide the board can be with the controls beside it, or under it; use whichever is bigger.
@@ -1442,6 +1443,14 @@
     var side = layout === "landscape" && sideBoard > belowBoard * 1.1;
     gameEl.classList.toggle("side", side);
     screenEl.style.width = side ? sideBoard + "px" : "";
+    // Beside the board, the deck, card and story shrink a little when they'd be taller than the
+    // window (short screens, long facts), so the game never needs a scrollbar.
+    panelEl.style.zoom = "";
+    if (side) {
+      var room = H - (gameEl.offsetHeight - gameEl.clientHeight) - 46 - 4; // window minus the game's padding
+      var tall = panelEl.offsetHeight;
+      if (tall > room) panelEl.style.zoom = (room / tall).toFixed(3);
+    }
     if (layout !== "landscape" || side) { gameEl.style.maxWidth = ""; return; }
     for (var pass = 0; pass < 4; pass++) {
       var below = gameEl.offsetHeight - screenEl.offsetHeight; // padding, deck, card and story
