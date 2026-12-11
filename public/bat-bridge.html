@@ -579,10 +579,11 @@
   //  Game setup (edit names, tidbits and colors here)
   // =====================================================================
   var COLORS = [
-    // `hex` matches the spaces on the board art; `card` is the card picture; `icon` is in ART below.
+    // `hex` matches the spaces on the board art; `card` is the card picture; `icon` is in ART below;
+    // `inText` is how the name reads mid-sentence, when plain lowercase won't do.
     { name: "Bluebonnet", hex: "#4275b9", card: "cards/card-bluebonnet.png", icon: "icon_bluebonnet" },
     { name: "Sunset",     hex: "#f58b85", card: "cards/card-sunset.png",     icon: "icon_sunset" },
-    { name: "Clay",       hex: "#ac5844", card: "cards/card-clay.png",       icon: "icon_clay" },
+    { name: "BBQ Sauce",  hex: "#ac5844", card: "cards/card-bbq-sauce.png",  icon: "icon_bbq", inText: "BBQ sauce" },
     { name: "Agave",      hex: "#47765a", card: "cards/card-agave.png",      icon: "icon_agave" },
     { name: "Lake",       hex: "#04b3c6", card: "cards/card-lake.png",       icon: "icon_lake" }
   ];
@@ -804,7 +805,7 @@
     // card icons; `fallback` is the pixel sprite to use if the picture can't load
     icon_bluebonnet: { src: "cards/icon-bluebonnet.png", h: 8, fallback: "bluebonnet" },
     icon_sunset:     { src: "cards/icon-sunset.png", h: 8, fallback: "sparkle_pink" },
-    icon_clay:       { src: "cards/icon-clay.png", h: 8, fallback: "boot" },
+    icon_bbq:        { src: "cards/icon-bbq-sauce.png", h: 8, fallback: "ico_taco" },
     icon_agave:      { src: "cards/icon-agave.png", h: 8, fallback: "pricklypear" },
     icon_lake:       { src: "cards/icon-lake.png", h: 8, fallback: "ico_ring" },
     // pictures for the landmarks without a character, shown in the story panel
@@ -816,7 +817,7 @@
     fx_bluebonnet:   { src: "effects/bluebonnet.png", h: 7, fallback: "bluebonnet" },
     fx_sparkle_pink: { src: "effects/sparkle-pink.png", h: 7, fallback: "sparkle_pink" },
     fx_sun:          { src: "effects/sun-burst.png", h: 7, fallback: "sparkle_orange" },
-    fx_brick:        { src: "effects/brick.png", h: 6, fallback: "sparkle_orange" },
+    fx_ribs:         { src: "effects/ribs.png", h: 6, fallback: "sparkle_orange" },
     fx_leaf:         { src: "effects/leaf.png", h: 7, fallback: "leaf" },
     fx_drop:         { src: "effects/water-drop.png", h: 7, fallback: "sparkle" },
     fx_note:         { src: "effects/music-note.png", h: 7, fallback: "note" }
@@ -1122,7 +1123,7 @@
   var CARD_FX = [
     { kind: "rise",   sprites: ["fx_bluebonnet"] },            // Bluebonnet: a field of flowers floats up
     { kind: "pop",    sprites: ["fx_sparkle_pink", "fx_sun"] }, // Sunset: sparkles and suns pop all over
-    { kind: "streak", sprites: ["fx_brick"] },                 // Clay: bricks streak across
+    { kind: "streak", sprites: ["fx_ribs"] },                  // BBQ Sauce: ribs streak across
     { kind: "breeze", sprites: ["fx_leaf"] },                  // Agave: leaves blow by on the wind
     { kind: "dance",  sprites: ["fx_drop", "fx_note"] }        // Lake: water drops and music notes bounce across
   ];
@@ -1237,8 +1238,9 @@
     } else storyEl.classList.add("no-art");
   }
 
+  function inText(c) { return c.inText || c.name.toLowerCase(); }
   function showCard(card) {
-    var c = COLORS[card.color], name = card.steps > 1 ? "Double " + c.name.toLowerCase() : c.name;
+    var c = COLORS[card.color], name = card.steps > 1 ? "Double " + inText(c) : c.name;
     var face = document.createElement("div"); face.className = "card face flip";
     var img = document.createElement("img"); img.className = "card"; img.src = c.card; img.alt = name;
     face.appendChild(img);
@@ -1293,8 +1295,8 @@
     var path = plotMove(pos, card);
     drawCount++; renderProgress(); showCard(card); startCardFx(card);
     setStory(
-      card.steps > 1 ? "Double " + c.name.toLowerCase() + "!" : "You flipped " + c.name + ".",
-      card.steps > 1 ? "Hop two " + c.name.toLowerCase() + " spaces ahead." : "Hop to the next " + c.name.toLowerCase() + " space.",
+      card.steps > 1 ? "Double " + inText(c) + "!" : "You flipped " + c.name + ".",
+      card.steps > 1 ? "Hop two " + inText(c) + " spaces ahead." : "Hop to the next " + inText(c) + " space.",
       null
     );
     await wait(1100);
